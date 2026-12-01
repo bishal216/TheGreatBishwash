@@ -22,6 +22,11 @@ const PLAYER_COLOR: Record<Player, string> = {
   O: "#d32f2f",
 };
 
+const STATUS_COLOR: Record<Player, string> = {
+  X: "#7fb8f0",
+  O: "#f19a9a",
+};
+
 const emptyCells = (): Cell[][] =>
   Array.from({ length: 9 }, () => Array<Cell>(9).fill(null));
 
@@ -99,11 +104,7 @@ export default function UltimateTicTacToe() {
         gutterBottom
         sx={{
           fontWeight: "bold",
-          color: gameOver
-            ? "green"
-            : turn === "X"
-              ? PLAYER_COLOR.X
-              : PLAYER_COLOR.O,
+          color: gameOver ? "primary.main" : STATUS_COLOR[turn],
         }}
       >
         {statusText}

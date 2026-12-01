@@ -4,9 +4,9 @@ import { Button } from "@/components/Button"; // Adjust the path based on your p
 export const Navbar: React.FC = () => {
   return (
     <header className="w-full border-b border-border bg-background text-foreground">
-      <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+      <div className="mx-auto w-full max-w-[1536px] px-4 sm:px-8 py-4 flex items-center justify-between">
         {/* Logo */}
-        <a href="/" className="text-xl font-bold">
+        <a href="/" className="font-display text-xl font-bold">
           The Great Bishwash
         </a>
 

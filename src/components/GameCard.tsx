@@ -1,6 +1,8 @@
-import { Card, CardContent, Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import { Link } from "react-router-dom";
 import { Game } from "@/config/games";
+import { categoryMeta } from "@/config/categories";
+import GameThumb from "@/components/GameThumb";
 
 interface Props {
   game: Game;
@@ -8,11 +10,49 @@ interface Props {
 
 export default function GameCard({ game }: Props) {
   return (
-    <Card component={Link} to={`/${game.id}`} sx={{ textDecoration: "none" }}>
-      <CardContent>
-        <Typography variant="h5">{game.title}</Typography>
-        <Typography variant="body2">{game.description}</Typography>
-      </CardContent>
-    </Card>
+    <Box
+      component={Link}
+      to={`/${game.id}`}
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        height: "100%",
+        overflow: "hidden",
+        textDecoration: "none",
+        color: "text.primary",
+        bgcolor: "background.paper",
+        border: "1px solid",
+        borderColor: "divider",
+        borderRadius: 4,
+        transition: "border-color 0.2s, transform 0.2s",
+        "&:hover, &:focus-visible": {
+          borderColor: "primary.main",
+          transform: "translateY(-4px)",
+          outline: "none",
+        },
+        "&:hover .thumb, &:focus-visible .thumb": { transform: "scale(1.06)" },
+      }}
+    >
+      <Box sx={{ overflow: "hidden" }}>
+        <Box className="thumb" sx={{ transition: "transform 0.3s" }}>
+          <GameThumb id={game.id} />
+        </Box>
+      </Box>
+      <Box sx={{ p: 2.5 }}>
+        <Typography variant="h6" component="h2" sx={{ fontWeight: 600 }}>
+          {game.title}
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+          {game.description}
+        </Typography>
+        <Typography
+          variant="caption"
+          color="primary"
+          sx={{ display: "block", mt: 1.5 }}
+        >
+          {categoryMeta[game.category].label}
+        </Typography>
+      </Box>
+    </Box>
   );
 }

@@ -231,7 +231,7 @@ export default function FifteenPuzzleSlider() {
       </Button>
 
       {won && (
-        <Typography variant="h6" sx={{ mt: 2, color: "green" }}>
+        <Typography variant="h6" sx={{ mt: 2, color: "primary.main" }}>
           You solved it in {moves} moves!
         </Typography>
       )}
