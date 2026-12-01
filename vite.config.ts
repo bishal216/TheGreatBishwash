@@ -5,9 +5,6 @@ import path from "path";
 
 export default defineConfig({
   base: "/TheGreatBishwash",
-  define: {
-    __BASE__: JSON.stringify("/DSA"),
-  },
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {

@@ -109,24 +109,4 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
 Button.displayName = "Button";
 
-type ExploreButtonProps = {
-  variant?: VariantProps<typeof buttonVariants>["variant"];
-};
-
-export function ExploreButton({ variant }: ExploreButtonProps) {
-  return (
-    <div className="flex justify-center items-center bg-[#1E0F21] w-screen h-screen font-mono">
-      <Button
-        variant={variant}
-        className="group relative flex justify-center items-center bg-white w-64 h-16 overflow-hidden font-semibold text-[#1E0F21] text-lg uppercase tracking-wider transition-all duration-1000 ease-in-out"
-      >
-        <span className="z-10 relative group-hover:text-white transition-all duration-1000 ease-in-out">
-          Get Ticket
-        </span>
-        <span className="absolute inset-0 bg-[#3ad2d0] group-hover:rounded-none rounded-t-full scale-y-50 group-hover:scale-y-100 transition-all translate-y-full group-hover:translate-y-0 duration-1000 ease-in-out transform"></span>
-      </Button>
-    </div>
-  );
-}
-
 export { Button };

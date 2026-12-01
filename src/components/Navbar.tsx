@@ -10,22 +10,6 @@ export const Navbar: React.FC = () => {
           The Great Bishwash
         </a>
 
-        {/* Navigation Links */}
-        <nav className="hidden md:flex space-x-6 text-sm font-medium">
-          {/* <a href="/" className="hover:text-primary transition-colors">
-            Home
-          </a>
-          <a href="/about" className="hover:text-primary transition-colors">
-            About
-          </a>
-          <a href="/services" className="hover:text-primary transition-colors">
-            Services
-          </a>
-          <a href="/contact" className="hover:text-primary transition-colors">
-            Contact
-          </a> */}
-        </nav>
-
         {/* Action Buttons */}
         <div className="flex items-center gap-4">
           <Button variant="outline" size="sm">
