@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Box, Button, Typography } from "@mui/material";
 import puzzleImg from "@/assets/bgBishwash2.jpg";
-import { solvePuzzle } from "./AI/FifteenSolver";
 import HowToPlay from "./puzzle/HowToPlay";
 import ModeThumb from "./puzzle/ModeThumb";
 import PuzzleBoard from "./puzzle/PuzzleBoard";
@@ -108,10 +107,31 @@ function Puzzle({
   const [moves, setMoves] = useState(0);
   const [showNumbers, setShowNumbers] = useState(true);
   const [showHelp, setShowHelp] = useState(false);
+  const [autoState, setAutoState] = useState<"idle" | "thinking" | "playing">(
+    "idle",
+  );
+  const [autoError, setAutoError] = useState("");
+  // Set only when Auto Solve plays all the way through to a solved board.
+  const [solvedByAuto, setSolvedByAuto] = useState<number | null>(null);
   const won = isSolved(tiles);
-  const solverTimer = useRef<ReturnType<typeof setInterval>>(undefined);
+  const busy = autoState !== "idle";
+  const worker = useRef<Worker>(undefined);
+  const timer = useRef<ReturnType<typeof setInterval>>(undefined);
 
-  useEffect(() => () => clearInterval(solverTimer.current), []);
+  const stopAuto = () => {
+    worker.current?.terminate();
+    worker.current = undefined;
+    clearInterval(timer.current);
+    setAutoState("idle");
+  };
+
+  useEffect(
+    () => () => {
+      worker.current?.terminate();
+      clearInterval(timer.current);
+    },
+    [],
+  );
 
   const play = (next: number[] | null) => {
     if (!next || won) return;
@@ -120,21 +140,52 @@ function Puzzle({
   };
 
   const reset = () => {
-    clearInterval(solverTimer.current);
+    stopAuto();
+    setAutoError("");
+    setSolvedByAuto(null);
     setTiles(shuffled(mode));
     setMoves(0);
   };
 
-  // Unfinished: the solver treats the gap as 0, the board treats it as 16.
+  // The search runs in a worker, then the solution is played back step by
+  // step. The solver treats the gap as 0; the board treats it as 16.
   const autoSolve = () => {
-    const solution = solvePuzzle(tiles.map((t) => (t === BLANK ? 0 : t)));
-    if (!solution) return;
-    let step = 1;
-    solverTimer.current = setInterval(() => {
-      setTiles(solution[step].map((t) => (t === 0 ? BLANK : t)));
-      step++;
-      if (step >= solution.length) clearInterval(solverTimer.current);
-    }, 300);
+    setAutoError("");
+    setAutoState("thinking");
+    const searcher = new Worker(
+      new URL("./AI/solver.worker.ts", import.meta.url),
+      { type: "module" },
+    );
+    worker.current = searcher;
+
+    searcher.onmessage = (event: MessageEvent<number[][] | null>) => {
+      searcher.terminate();
+      worker.current = undefined;
+      const solution = event.data;
+      if (!solution) {
+        setAutoState("idle");
+        setAutoError("Couldn't find a solution for this board.");
+        return;
+      }
+      setAutoState("playing");
+      let step = 1;
+      timer.current = setInterval(() => {
+        setTiles(solution[step].map((t) => (t === 0 ? BLANK : t)));
+        step++;
+        if (step >= solution.length) {
+          clearInterval(timer.current);
+          setSolvedByAuto(solution.length - 1);
+          setAutoState("idle");
+        }
+      }, 250);
+    };
+    searcher.onerror = () => {
+      searcher.terminate();
+      worker.current = undefined;
+      setAutoState("idle");
+      setAutoError("Auto Solve couldn't start.");
+    };
+    searcher.postMessage(tiles.map((t) => (t === BLANK ? 0 : t)));
   };
 
   return (
@@ -202,7 +253,7 @@ function Puzzle({
           tiles={tiles}
           mode={mode}
           showNumbers={showNumbers}
-          disabled={won}
+          disabled={won || busy}
           onSlide={(i) => play(slideMove(tiles, i))}
           onShift={(axis, i, step) => play(shiftLine(tiles, axis, i, step))}
           onRotate={(row, col) => play(rotateBlock(tiles, row, col))}
@@ -215,7 +266,18 @@ function Puzzle({
           sx={{ mb: 2, color: "primary.main" }}
           aria-live="polite"
         >
-          You solved it in {moves} {moves === 1 ? "move" : "moves"}!
+          {solvedByAuto !== null
+            ? `Auto Solve finished it in ${solvedByAuto} moves.`
+            : `You solved it in ${moves} ${moves === 1 ? "move" : "moves"}!`}
+        </Typography>
+      )}
+      {(busy || autoError) && (
+        <Typography
+          sx={{ mb: 2 }}
+          color={autoError ? "error" : "text.secondary"}
+          aria-live="polite"
+        >
+          {autoError || (autoState === "thinking" ? "Thinking…" : "Solving…")}
         </Typography>
       )}
 
@@ -225,8 +287,11 @@ function Puzzle({
         </Button>
         {won && <Button onClick={onChangeMode}>Change mode</Button>}
         {mode === "slide" && !won && (
-          <Button variant="contained" onClick={autoSolve} disabled>
-            Auto Solve
+          <Button
+            variant={busy ? "outlined" : "contained"}
+            onClick={busy ? stopAuto : autoSolve}
+          >
+            {busy ? "Stop" : "Auto Solve"}
           </Button>
         )}
       </Box>

@@ -55,8 +55,10 @@ export default function HowToPlay({ open, onClose, mode }: Props) {
 
         <Typography variant="body2" color="text.secondary">
           Fewer moves is better. Hide the numbers for a harder, picture-only
-          challenge. You can also reach every button with Tab and press it with
-          Enter.
+          challenge.{" "}
+          {(!mode || mode === "slide") &&
+            "Stuck in Slide mode? Auto Solve will finish the puzzle for you. "}
+          You can also reach every button with Tab and press it with Enter.
         </Typography>
       </DialogContent>
       <DialogActions>
