@@ -1,5 +1,7 @@
 import { Box } from "@mui/material";
 import bishwashImg from "@/assets/bishwash.png";
+import ModeThumb from "@/games/puzzle/ModeThumb";
+import { MODES } from "@/games/puzzle/engine";
 
 const MINT = "#a1d1b1";
 
@@ -50,76 +52,26 @@ function Pictogram({ id }: Props) {
           ))}
         </>
       );
-    case "fifteen-puzzle":
-      return (
-        <Box sx={grid(4)}>
-          {Array.from({ length: 16 }, (_, i) => (
-            <Box key={i} sx={i === 15 ? {} : tile(0.35 + (i % 5) * 0.12)} />
-          ))}
-        </Box>
-      );
-    case "fifteen-puzzle-variation":
+    case "picture-puzzle":
+      // The three modes side by side. The wrapper forces a square, so this
+      // row overrides it.
       return (
         <Box
           sx={{
-            ...grid(6, "3px"),
-            color: MINT,
-            fontSize: 10,
-            textAlign: "center",
+            display: "flex",
+            gap: "10px",
+            alignItems: "center",
+            width: "100%",
+            height: "auto !important",
+            aspectRatio: "auto !important",
+            maxWidth: "none !important",
           }}
         >
-          {Array.from({ length: 36 }, (_, i) => {
-            const r = Math.floor(i / 6);
-            const c = i % 6;
-            const edge = r === 0 || r === 5 || c === 0 || c === 5;
-            if (!edge)
-              return <Box key={i} sx={tile(0.35 + ((i * 7) % 5) * 0.12)} />;
-            const corner = (r === 0 || r === 5) && (c === 0 || c === 5);
-            const glyph = r === 0 ? "↑" : r === 5 ? "↓" : c === 0 ? "←" : "→";
-            return (
-              <Box
-                key={i}
-                component="span"
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                {corner ? "" : glyph}
-              </Box>
-            );
-          })}
-        </Box>
-      );
-    case "fifteen-puzzle-variation-b":
-      return (
-        <Box sx={{ position: "relative", width: "100%", height: "100%" }}>
-          <Box sx={grid(4)}>
-            {Array.from({ length: 16 }, (_, i) => (
-              <Box key={i} sx={tile(0.3 + (i % 4) * 0.12)} />
-            ))}
-          </Box>
-          <Box
-            sx={{
-              position: "absolute",
-              left: "50%",
-              top: "50%",
-              width: "52%",
-              height: "52%",
-              transform: "translate(-50%, -50%)",
-              border: `2px solid ${MINT}`,
-              borderRadius: 1,
-              bgcolor: "#141b1e",
-              color: MINT,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 28,
-            }}
-          >
-            ↻
-          </Box>
+          {MODES.map((m) => (
+            <Box key={m} sx={{ flex: 1 }}>
+              <ModeThumb mode={m} />
+            </Box>
+          ))}
         </Box>
       );
     case "flip":

@@ -45,13 +45,34 @@ export default function GameCard({ game }: Props) {
         <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
           {game.description}
         </Typography>
-        <Typography
-          variant="caption"
-          color="primary"
-          sx={{ display: "block", mt: 1.5 }}
+        <Box
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            gap: 0.75,
+            mt: 1.5,
+          }}
         >
-          {categoryMeta[game.category].label}
-        </Typography>
+          <Typography variant="caption" color="primary">
+            {categoryMeta[game.category].label}
+          </Typography>
+          {game.variants?.map((variant) => (
+            <Typography
+              key={variant}
+              variant="caption"
+              color="text.secondary"
+              sx={{
+                px: 0.75,
+                border: "1px solid",
+                borderColor: "divider",
+                borderRadius: 1,
+              }}
+            >
+              {variant}
+            </Typography>
+          ))}
+        </Box>
       </Box>
     </Box>
   );

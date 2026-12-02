@@ -2,9 +2,7 @@ import React from "react";
 
 // Game components
 import CatchBishwash from "@/games/CatchBishwash";
-import FifteenPuzzle from "@/games/FifteenPuzzle";
-import FifteenPuzzleSlider from "@/games/FifteenPuzzleVariation";
-import RotatePuzzleGame from "@/games/FifteenPuzzleVariationB";
+import PicturePuzzle from "@/games/PicturePuzzle";
 import Flip from "@/games/Flip";
 import Nordle from "@/games/Nordle";
 import UltimateTicTacToe from "@/games/UltimateTicTacToe";
@@ -14,6 +12,8 @@ export interface Game {
   description: string;
   component: React.ComponentType;
   category: "arcade" | "puzzle" | "word" | "card" | "strategy";
+  // Shown on the card when one game comes in several modes.
+  variants?: string[];
 }
 
 export const games: Game[] = [
@@ -25,25 +25,12 @@ export const games: Game[] = [
     category: "arcade",
   },
   {
-    id: "fifteen-puzzle",
-    title: "Fifteen Puzzle",
-    description: "A classic sliding puzzle game.",
-    component: FifteenPuzzle,
+    id: "picture-puzzle",
+    title: "Picture Puzzle",
+    description: "Put Bishwash back together. Slide it, shift it or spin it.",
+    component: PicturePuzzle,
     category: "puzzle",
-  },
-  {
-    id: "fifteen-puzzle-variation",
-    title: "Sixteen Puzzle",
-    description: "A variation of the classic sliding puzzle game.",
-    component: FifteenPuzzleSlider,
-    category: "puzzle",
-  },
-  {
-    id: "fifteen-puzzle-variation-b",
-    title: "Rotate Puzzle",
-    description: "A unique puzzle game with rotating blocks.",
-    component: RotatePuzzleGame,
-    category: "puzzle",
+    variants: ["Slide", "Shift", "Rotate"],
   },
   {
     id: "flip",
