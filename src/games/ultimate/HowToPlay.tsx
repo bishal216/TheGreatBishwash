@@ -7,6 +7,7 @@ import {
   DialogTitle,
   Typography,
 } from "@mui/material";
+import { LEVELS, LEVEL_INFO } from "./ai";
 import { PLAYER_COLOR } from "./colors";
 
 // A tiny board showing the key rule: playing the top-right square of the
@@ -123,6 +124,18 @@ export default function HowToPlay({
               Went to the wrong square? Use Undo to take back your last move.
             </li>
           </Box>
+        </Typography>
+
+        <Typography fontWeight={600} sx={{ mt: 2, mb: 0.5 }}>
+          Playing the computer
+        </Typography>
+        <Typography variant="body2" color="text.secondary" component="div">
+          {LEVELS.map((level) => (
+            <Box key={level} sx={{ mb: 0.5 }}>
+              <strong>{LEVEL_INFO[level].label}:</strong>{" "}
+              {LEVEL_INFO[level].hint}
+            </Box>
+          ))}
         </Typography>
       </DialogContent>
       <DialogActions>

@@ -35,7 +35,8 @@ export const games: Game[] = [
   {
     id: "flip",
     title: "Flip",
-    description: "Flip cards so it's always Kangaroo side up.",
+    description:
+      "Press a square to flip it and its four neighbours. Get every square face up.",
     component: Flip,
     category: "puzzle",
   },
@@ -53,5 +54,6 @@ export const games: Game[] = [
       "Nine small boards, one big board. Where you play sends your opponent.",
     component: UltimateTicTacToe,
     category: "strategy",
+    variants: ["2 players", "vs Computer"],
   },
 ];

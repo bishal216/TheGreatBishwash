@@ -1,165 +1,364 @@
-import { Container, Typography, Box, Paper } from "@mui/material";
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Box, Button, Typography } from "@mui/material";
+import Choice from "@/components/Choice";
+import HowToPlay from "./flip/HowToPlay";
+import {
+  SIZES,
+  affected,
+  countUp,
+  isSolved,
+  press,
+  scramble,
+} from "./flip/engine";
+import { solve } from "./flip/solver";
 
-type Card = {
-  id: number;
-  isKangaroo: boolean;
-  isFlipped: boolean;
-};
+const MINT = "#a1d1b1";
 
-export default function Flip() {
-  const [cards, setCards] = useState<Card[]>([]);
-  const [moves, setMoves] = useState(0);
-  const [gameComplete, setGameComplete] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(60);
+function Setup({ onStart }: { onStart: (size: number) => void }) {
+  const [size, setSize] = useState(4);
+  const [showHelp, setShowHelp] = useState(false);
 
-  const initializeGame = () => {
-    const newCards = Array.from({ length: 9 }, (_, index) => ({
-      id: index,
-      isKangaroo: Math.random() < 0.5,
-      isFlipped: false,
-    }));
-    setCards(newCards);
-    setMoves(0);
-    setGameComplete(false);
-    setTimeLeft(60);
+  return (
+    <Box sx={{ p: 3, maxWidth: 520, mx: "auto", textAlign: "center" }}>
+      <Typography variant="h3" component="h1" fontWeight={700} gutterBottom>
+        Flip
+      </Typography>
+      <Typography color="text.secondary" sx={{ mb: 4 }}>
+        Press a square to flip it and its four neighbours. Get every square face
+        up.
+      </Typography>
+
+      <Typography variant="subtitle1" gutterBottom>
+        Board size
+      </Typography>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "center",
+          flexWrap: "wrap",
+          gap: 1.5,
+          mb: 1.5,
+        }}
+      >
+        {SIZES.map((n) => (
+          <Choice
+            key={n}
+            selected={size === n}
+            onClick={() => setSize(n)}
+            label={`${n} by ${n}`}
+            sx={{ width: 80, height: 64, fontSize: "1.1rem", fontWeight: 600 }}
+          >
+            {n}×{n}
+          </Choice>
+        ))}
+      </Box>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 4 }}>
+        Bigger boards are harder.
+      </Typography>
+
+      <Button variant="contained" size="large" onClick={() => onStart(size)}>
+        Start game
+      </Button>
+      <Button sx={{ ml: 1 }} size="large" onClick={() => setShowHelp(true)}>
+        How to play
+      </Button>
+      <HowToPlay open={showHelp} onClose={() => setShowHelp(false)} />
+    </Box>
+  );
+}
+
+function Match({ n, onChangeSize }: { n: number; onChangeSize: () => void }) {
+  const [initial, setInitial] = useState(() => scramble(n));
+  // The board is the starting puzzle with every press applied, so undo and
+  // restart are just shorter or empty lists of presses.
+  const [presses, setPresses] = useState<number[]>([]);
+  const [preview, setPreview] = useState<number | null>(null);
+  const [showHelp, setShowHelp] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [toGo, setToGo] = useState(0);
+  // Set once Auto Solve has played all the way through.
+  const [solvedByAuto, setSolvedByAuto] = useState<number | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const board = presses.reduce((b, square) => press(b, n, square), initial);
+  const won = isSolved(board);
+  const up = countUp(board);
+  const previewed = new Set(
+    preview !== null && !won ? affected(n, preview) : [],
+  );
+  const gap = n > 4 ? "6px" : "8px";
+
+  // The fewest presses that could ever solve this puzzle.
+  const fewest = useMemo(() => solve(initial, n)?.length ?? null, [initial, n]);
+
+  const stopAuto = () => {
+    clearTimeout(timer.current);
+    setPlaying(false);
+    setPreview(null);
   };
 
-  useEffect(() => {
-    initializeGame();
-  }, []);
-
-  useEffect(() => {
-    if (timeLeft > 0 && !gameComplete) {
-      const timer = setInterval(() => {
-        setTimeLeft((prev) => prev - 1);
-      }, 1000);
-      return () => clearInterval(timer);
-    } else if (timeLeft === 0) {
-      setGameComplete(true);
-    }
-  }, [timeLeft, gameComplete]);
-
-  const handleCardClick = (clickedId: number) => {
-    if (gameComplete || cards[clickedId].isFlipped) return;
-
-    setCards(
-      cards.map((card) =>
-        card.id === clickedId ? { ...card, isFlipped: true } : card,
-      ),
-    );
-    setMoves(moves + 1);
-
-    // Check if all cards are flipped correctly
-    const newCards = cards.map((card) =>
-      card.id === clickedId ? { ...card, isFlipped: true } : card,
-    );
-
-    const allCorrect = newCards.every(
-      (card) => card.isFlipped === card.isKangaroo,
-    );
-
-    if (allCorrect) {
-      setGameComplete(true);
-    }
+  const newPuzzle = () => {
+    stopAuto();
+    setSolvedByAuto(null);
+    setInitial(scramble(n));
+    setPresses([]);
   };
 
-  const getCardColor = (card: Card) => {
-    if (!card.isFlipped) return "primary.light";
-    return card.isKangaroo ? "success.light" : "error.light";
+  const restart = () => {
+    stopAuto();
+    setSolvedByAuto(null);
+    setPresses([]);
+  };
+
+  // Work out the fewest presses from here, then play them one at a time:
+  // show which squares the next press will flip, then press it.
+  const autoSolve = () => {
+    const solution = solve(board, n);
+    if (!solution || solution.length === 0) return;
+    setPlaying(true);
+    setToGo(solution.length);
+    let step = 0;
+    const next = () => {
+      if (step >= solution.length) {
+        setPlaying(false);
+        setPreview(null);
+        setSolvedByAuto(solution.length);
+        return;
+      }
+      const square = solution[step];
+      setPreview(square);
+      timer.current = setTimeout(() => {
+        setPresses((p) => [...p, square]);
+        step++;
+        setToGo(solution.length - step);
+        timer.current = setTimeout(next, 350);
+      }, 450);
+    };
+    next();
   };
 
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
-      <Box sx={{ mb: 4 }}>
-        <Typography variant="h2" component="h1" gutterBottom align="center">
-          Flip
-        </Typography>
-        <Typography
-          variant="body1"
-          align="center"
-          color="text.secondary"
-          sx={{ mb: 4 }}
-        >
-          Flip cards such that its always Kangaroo side up.
-        </Typography>
-
-        <Paper elevation={3} sx={{ p: 3, mb: 4 }}>
-          <Typography variant="h5" align="center" gutterBottom>
-            Time Left: {timeLeft}s
+    <Box sx={{ px: { xs: 1, sm: 3 }, py: 2, textAlign: "center" }}>
+      <Box
+        sx={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 1,
+          maxWidth: 460,
+          mx: "auto",
+          mb: 2,
+        }}
+      >
+        <Box sx={{ textAlign: "left" }}>
+          <Typography variant="h5" component="h1" fontWeight={700}>
+            Flip
           </Typography>
-          <Typography variant="h5" align="center" gutterBottom>
-            Moves: {moves}
+          <Typography variant="body2" color="text.secondary">
+            {n}×{n} board
           </Typography>
-          {gameComplete && (
-            <Typography
-              variant="h4"
-              align="center"
-              color={timeLeft > 0 ? "success.main" : "error.main"}
-              sx={{ mt: 2 }}
-            >
-              {timeLeft > 0
-                ? `Congratulations! You won in ${moves} moves!`
-                : "Time's up! Try again!"}
-            </Typography>
-          )}
-        </Paper>
+        </Box>
+        <Box>
+          <Button onClick={() => setShowHelp(true)}>How to play</Button>
+          <Button onClick={onChangeSize}>New game</Button>
+        </Box>
+      </Box>
 
+      <Box
+        sx={{ display: "flex", justifyContent: "center", gap: 4, mb: 2 }}
+        aria-live="polite"
+      >
+        <Typography>
+          Moves: <strong>{presses.length}</strong>
+        </Typography>
+        <Typography>
+          Face up:{" "}
+          <strong>
+            {up} / {n * n}
+          </strong>
+        </Typography>
+      </Box>
+
+      <Box
+        sx={{
+          containerType: "inline-size",
+          width: "100%",
+          maxWidth: 460,
+          mx: "auto",
+        }}
+      >
         <Box
           sx={{
+            "--board": "100cqw",
             display: "grid",
-            gridTemplateColumns: "repeat(3, 1fr)",
-            gap: 2,
-            maxWidth: "600px",
-            margin: "0 auto",
+            gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`,
+            gap,
+            width: "var(--board)",
+            p: "10px",
+            boxSizing: "border-box",
+            bgcolor: "#141b1e",
+            borderRadius: 4,
           }}
         >
-          {cards.map((card) => (
-            <Paper
-              key={card.id}
-              elevation={3}
-              onClick={() => handleCardClick(card.id)}
+          {board.map((isUp, i) => (
+            <Box
+              key={i}
+              component="button"
+              type="button"
+              disabled={won || playing}
+              aria-label={`Row ${Math.floor(i / n) + 1}, column ${(i % n) + 1}, face ${
+                isUp ? "up" : "down"
+              }`}
+              onClick={() => setPresses([...presses, i])}
+              onMouseEnter={() => setPreview(i)}
+              onMouseLeave={() => setPreview(null)}
+              onFocus={() => setPreview(i)}
+              onBlur={() => setPreview(null)}
               sx={{
-                aspectRatio: "1",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: "pointer",
-                fontSize: "2rem",
-                backgroundColor: getCardColor(card),
-                transition: "transform 0.3s ease-in-out",
-                transform: card.isFlipped ? "rotateY(180deg)" : "rotateY(0)",
-                "&:hover": {
-                  transform: card.isFlipped
-                    ? "rotateY(180deg)"
-                    : "rotateY(0) scale(1.05)",
-                },
+                aspectRatio: "1 / 1",
+                minWidth: 0,
+                p: 0,
+                border: "none",
+                bgcolor: "transparent",
+                borderRadius: 2,
+                perspective: "600px",
+                cursor: won ? "default" : "pointer",
+                outline: previewed.has(i)
+                  ? "2px solid #e8f3ec"
+                  : "2px solid transparent",
+                outlineOffset: "2px",
+                "&:focus-visible": { outline: "2px solid #e8f3ec" },
+                "&:disabled": { cursor: "default" },
               }}
             >
-              {card.isFlipped ? (card.isKangaroo ? "🦘" : "❌") : "?"}
-            </Paper>
+              <Box
+                sx={{
+                  position: "relative",
+                  width: "100%",
+                  height: "100%",
+                  transformStyle: "preserve-3d",
+                  transition: "transform 0.3s",
+                  transform: isUp ? "rotateY(0deg)" : "rotateY(180deg)",
+                  "@media (prefers-reduced-motion: reduce)": {
+                    transition: "none",
+                  },
+                }}
+              >
+                <Box
+                  sx={{
+                    position: "absolute",
+                    inset: 0,
+                    backfaceVisibility: "hidden",
+                    borderRadius: 2,
+                    bgcolor: MINT,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontSize: `calc(var(--board) / ${n * 2.4})`,
+                    lineHeight: 1,
+                  }}
+                >
+                  🦘
+                </Box>
+                <Box
+                  sx={{
+                    position: "absolute",
+                    inset: 0,
+                    backfaceVisibility: "hidden",
+                    transform: "rotateY(180deg)",
+                    borderRadius: 2,
+                    bgcolor: "#2c3a41",
+                    border: "2px solid #34444b",
+                    boxSizing: "border-box",
+                  }}
+                />
+              </Box>
+            </Box>
           ))}
         </Box>
+      </Box>
 
-        {gameComplete && (
-          <Box sx={{ mt: 4, textAlign: "center" }}>
-            <button
-              onClick={initializeGame}
-              style={{
-                padding: "10px 20px",
-                fontSize: "1.1rem",
-                cursor: "pointer",
-                backgroundColor: "#1976d2",
-                color: "white",
-                border: "none",
-                borderRadius: "4px",
+      <Box sx={{ mt: 2.5, minHeight: 96 }} aria-live="polite">
+        {won ? (
+          <>
+            <Typography
+              variant="h5"
+              fontWeight={700}
+              sx={{ mb: 0.5, color: "primary.main" }}
+            >
+              {solvedByAuto !== null
+                ? `Auto Solve finished it in ${solvedByAuto} ${solvedByAuto === 1 ? "move" : "moves"}.`
+                : `All squares up in ${presses.length} ${presses.length === 1 ? "move" : "moves"}!`}
+            </Typography>
+            <Typography color="text.secondary" sx={{ mb: 1.5 }}>
+              {solvedByAuto !== null
+                ? "That's the fewest possible from where it started."
+                : fewest !== null && presses.length === fewest
+                  ? "That's the fewest possible."
+                  : `The fewest possible was ${fewest}.`}
+            </Typography>
+            <Button variant="contained" onClick={newPuzzle}>
+              Play again
+            </Button>
+            <Button sx={{ ml: 1 }} onClick={onChangeSize}>
+              Change size
+            </Button>
+          </>
+        ) : (
+          <>
+            {playing && (
+              <Typography color="text.secondary" sx={{ mb: 1.5 }}>
+                Auto Solve: {toGo} {toGo === 1 ? "move" : "moves"} to go
+              </Typography>
+            )}
+            <Box
+              sx={{
+                display: "flex",
+                flexWrap: "wrap",
+                justifyContent: "center",
+                gap: 1,
               }}
             >
-              Play Again
-            </button>
-          </Box>
+              <Button
+                variant="outlined"
+                disabled={presses.length === 0 || playing}
+                onClick={() => setPresses(presses.slice(0, -1))}
+              >
+                Undo
+              </Button>
+              <Button
+                variant="outlined"
+                disabled={presses.length === 0 && !playing}
+                onClick={restart}
+              >
+                Restart
+              </Button>
+              <Button variant="outlined" onClick={newPuzzle}>
+                New puzzle
+              </Button>
+              <Button
+                variant={playing ? "outlined" : "contained"}
+                onClick={playing ? stopAuto : autoSolve}
+              >
+                {playing ? "Stop" : "Auto Solve"}
+              </Button>
+            </Box>
+          </>
         )}
       </Box>
-    </Container>
+
+      <HowToPlay open={showHelp} onClose={() => setShowHelp(false)} />
+    </Box>
   );
+}
+
+export default function Flip() {
+  // null shows the setup screen.
+  const [size, setSize] = useState<number | null>(null);
+
+  if (!size) return <Setup onStart={setSize} />;
+  return <Match key={size} n={size} onChangeSize={() => setSize(null)} />;
 }

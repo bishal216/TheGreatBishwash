@@ -12,11 +12,19 @@ type Props = {
   game: Game;
   statuses: BoardStatus[];
   outcome: Outcome;
+  // True while it is not the player's turn (e.g. the computer is moving).
+  locked?: boolean;
   onPlay: (board: number, cell: number) => void;
 };
 
-export default function BigBoard({ game, statuses, outcome, onPlay }: Props) {
-  const playable = playableBoards(game, statuses, outcome.over);
+export default function BigBoard({
+  game,
+  statuses,
+  outcome,
+  locked = false,
+  onPlay,
+}: Props) {
+  const playable = playableBoards(game, statuses, outcome.over || locked);
 
   return (
     // Size from the available width (not the viewport) so the board stays

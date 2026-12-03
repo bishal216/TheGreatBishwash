@@ -74,25 +74,49 @@ function Pictogram({ id }: Props) {
           ))}
         </Box>
       );
-    case "flip":
+    case "flip": {
+      // One press: the middle square and its four neighbours flip. The
+      // corners are left alone.
+      const touched = [1, 3, 4, 5, 7];
       return (
         <Box sx={grid(3, "6px")}>
-          {Array.from({ length: 9 }, (_, i) => (
-            <Box
-              key={i}
-              sx={
-                [0, 4, 5, 7].includes(i)
-                  ? tile(0.9)
-                  : {
-                      border: `2px solid ${MINT}`,
-                      borderRadius: "4px",
-                      opacity: 0.5,
-                    }
-              }
-            />
-          ))}
+          {Array.from({ length: 9 }, (_, i) =>
+            touched.includes(i) ? (
+              <Box
+                key={i}
+                sx={{
+                  ...tile(i === 4 ? 1 : 0.85),
+                  borderRadius: "4px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                {i === 4 && (
+                  <Box
+                    sx={{
+                      width: 8,
+                      height: 8,
+                      borderRadius: "50%",
+                      bgcolor: "#141b1e",
+                    }}
+                  />
+                )}
+              </Box>
+            ) : (
+              <Box
+                key={i}
+                sx={{
+                  border: `2px solid ${MINT}`,
+                  borderRadius: "4px",
+                  opacity: 0.3,
+                }}
+              />
+            ),
+          )}
         </Box>
       );
+    }
     case "nordle": {
       // 0 = absent, 1 = present, 2 = correct
       const rows = [
