@@ -6,7 +6,6 @@ import HowToPlay from "./puzzle/HowToPlay";
 import ModeThumb from "./puzzle/ModeThumb";
 import PuzzleBoard from "./puzzle/PuzzleBoard";
 import {
-  BLANK,
   MODES,
   MODE_INFO,
   type Mode,
@@ -148,7 +147,7 @@ function Puzzle({
   };
 
   // The search runs in a worker, then the solution is played back step by
-  // step. The solver treats the gap as 0; the board treats it as 16.
+  // step.
   const autoSolve = () => {
     setAutoError("");
     setAutoState("thinking");
@@ -170,7 +169,7 @@ function Puzzle({
       setAutoState("playing");
       let step = 1;
       timer.current = setInterval(() => {
-        setTiles(solution[step].map((t) => (t === 0 ? BLANK : t)));
+        setTiles(solution[step]);
         step++;
         if (step >= solution.length) {
           clearInterval(timer.current);
@@ -185,7 +184,7 @@ function Puzzle({
       setAutoState("idle");
       setAutoError("Auto Solve couldn't start.");
     };
-    searcher.postMessage(tiles.map((t) => (t === BLANK ? 0 : t)));
+    searcher.postMessage({ mode, tiles });
   };
 
   return (
@@ -286,7 +285,7 @@ function Puzzle({
           {won ? "Play again" : "Reset"}
         </Button>
         {won && <Button onClick={onChangeMode}>Change mode</Button>}
-        {mode === "slide" && !won && (
+        {!won && (
           <Button
             variant={busy ? "outlined" : "contained"}
             onClick={busy ? stopAuto : autoSolve}
