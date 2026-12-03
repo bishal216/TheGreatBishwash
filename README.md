@@ -1,54 +1,69 @@
-# React + TypeScript + Vite
+# The Great Bishwash
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A collection of small browser games built with React, TypeScript, and Vite.
 
-Currently, two official plugins are available:
+**[Play the games](https://bishal216.github.io/TheGreatBishwash/)**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Games
 
-## Expanding the ESLint configuration
+| Game | Category | Description |
+| --- | --- | --- |
+| Catch Bishwash | Arcade | Chase Bishwash as he moves around the screen. |
+| Picture Puzzle | Puzzle | Reassemble the picture in Slide, Shift, or Rotate mode. |
+| Flip | Puzzle | Flip every card until all of them show the Kangaroo side. |
+| n-ordle | Word | Solve several word boards at the same time. |
+| Ultimate Tic-Tac-Toe | Strategy | Play nine connected Tic-Tac-Toe boards, where each move determines the opponent's next board. |
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+The picture puzzle also keeps support for the former Fifteen Puzzle routes, redirecting them to the matching puzzle mode.
 
-```js
-export default tseslint.config({
-  extends: [
-    // Remove ...tseslint.configs.recommended and replace with this
-    ...tseslint.configs.recommendedTypeChecked,
-    // Alternatively, use this for stricter rules
-    ...tseslint.configs.strictTypeChecked,
-    // Optionally, add this for stylistic rules
-    ...tseslint.configs.stylisticTypeChecked,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+## Tech stack
+
+- React 19
+- TypeScript
+- Vite
+- React Router
+- Material UI
+- Tailwind CSS
+- Framer Motion
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 18 or newer
+- npm
+
+### Run locally
+
+```bash
+git clone https://github.com/bishal216/TheGreatBishwash.git
+cd TheGreatBishwash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Vite prints the local development URL in the terminal.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Scripts
 
-export default tseslint.config({
-  plugins: {
-    // Add the react-x and react-dom plugins
-    'react-x': reactX,
-    'react-dom': reactDom,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended typescript rules
-    ...reactX.configs['recommended-typescript'].rules,
-    ...reactDom.configs.recommended.rules,
-  },
-})
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the Vite development server. |
+| `npm run build` | Type-check and create a production build. |
+| `npm run preview` | Serve the production build locally. |
+| `npm run typecheck` | Run the TypeScript compiler without emitting files. |
+| `npm run lint` | Check the codebase with ESLint. |
+| `npm run lint:fix` | Apply available ESLint fixes. |
+
+## Project structure
+
+```text
+src/
+├── components/       Shared navigation and game UI
+├── config/           Game catalog and category metadata
+├── games/            Individual games and puzzle engines
+├── pages/            Home and game route pages
+├── App.tsx           Routes and application shell
+├── main.tsx          React entry point
+└── index.css         Global theme and Tailwind setup
 ```
