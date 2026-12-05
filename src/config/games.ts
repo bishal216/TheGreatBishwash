@@ -2,6 +2,7 @@ import React from "react";
 
 // Game components
 import CatchBishwash from "@/games/CatchBishwash";
+import Arrows from "@/games/Arrows";
 import Crossing from "@/games/Crossing";
 import Pop from "@/games/Pop";
 import PicturePuzzle from "@/games/PicturePuzzle";
@@ -39,6 +40,13 @@ export const games: Game[] = [
     description: "Pop the bouncing Bishwashes. Every pop splits one into two.",
     component: Pop,
     category: "arcade",
+  },
+  {
+    id: "arrows",
+    title: "Bishwash Arrows",
+    description: "Slide every arrow out of the maze. Mind what's in the way.",
+    component: Arrows,
+    category: "puzzle",
   },
   {
     id: "picture-puzzle",

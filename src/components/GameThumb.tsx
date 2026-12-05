@@ -243,6 +243,53 @@ function Pictogram({ id }: Props) {
         </Box>
       );
     }
+    case "arrows":
+      // A few bendy arrows, some pointing out of the way of others.
+      return (
+        <Box
+          component="svg"
+          viewBox="0 0 100 100"
+          sx={{ width: "100%", height: "100%" }}
+        >
+          <g
+            fill="none"
+            strokeWidth="9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M22 78 V46 H58" stroke="#a1d1b1" />
+            <path d="M40 22 H76 V50" stroke="#8ecae6" />
+            <path d="M30 88 H78" stroke="#ffd6a5" />
+            <path d="M70 66 V74" stroke="#cdb4db" />
+          </g>
+          <g strokeLinejoin="round">
+            <path
+              d="M66 36 L66 56 L80 46 Z"
+              fill="#a1d1b1"
+              stroke="#a1d1b1"
+              strokeWidth="2"
+            />
+            <path
+              d="M68 44 L84 44 L76 58 Z"
+              fill="#8ecae6"
+              stroke="#8ecae6"
+              strokeWidth="2"
+            />
+            <path
+              d="M76 78 L76 98 L90 88 Z"
+              fill="#ffd6a5"
+              stroke="#ffd6a5"
+              strokeWidth="2"
+            />
+            <path
+              d="M62 66 L78 66 L70 54 Z"
+              fill="#cdb4db"
+              stroke="#cdb4db"
+              strokeWidth="2"
+            />
+          </g>
+        </Box>
+      );
     case "nordle": {
       // 0 = absent, 1 = present, 2 = correct
       const rows = [
