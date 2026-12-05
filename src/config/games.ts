@@ -5,6 +5,7 @@ import CatchBishwash from "@/games/CatchBishwash";
 import Arrows from "@/games/Arrows";
 import Crossing from "@/games/Crossing";
 import Pop from "@/games/Pop";
+import Whack from "@/games/Whack";
 import PicturePuzzle from "@/games/PicturePuzzle";
 import Flip from "@/games/Flip";
 import Nordle from "@/games/Nordle";
@@ -39,6 +40,13 @@ export const games: Game[] = [
     title: "Bishwash Pop",
     description: "Pop the bouncing Bishwashes. Every pop splits one into two.",
     component: Pop,
+    category: "arcade",
+  },
+  {
+    id: "whack",
+    title: "Whack-a-Bishwash",
+    description: "Whack Bishwash as he pops up. Leave the robots alone.",
+    component: Whack,
     category: "arcade",
   },
   {

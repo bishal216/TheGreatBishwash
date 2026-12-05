@@ -290,6 +290,62 @@ function Pictogram({ id }: Props) {
           </g>
         </Box>
       );
+    case "whack": {
+      // Three mounds, a Bishwash popping out of the middle one.
+      const mound = (left: string) => (
+        <Box
+          sx={{
+            position: "absolute",
+            left,
+            bottom: "8%",
+            width: "28%",
+            height: "16%",
+            bgcolor: "#6b4a32",
+            borderRadius: "50%",
+          }}
+        />
+      );
+      return (
+        <Box
+          sx={{
+            position: "relative",
+            width: "100%",
+            height: "100%",
+            bgcolor: "#3f7d4e",
+            borderRadius: "6px",
+            overflow: "hidden",
+          }}
+        >
+          {mound("6%")}
+          {mound("66%")}
+          <Box
+            component="img"
+            src={bishwashImg}
+            alt=""
+            sx={{
+              position: "absolute",
+              left: "50%",
+              bottom: "14%",
+              height: "62%",
+              transform: "translateX(-50%)",
+            }}
+          />
+          {mound("36%")}
+          <Box
+            sx={{
+              position: "absolute",
+              right: "8%",
+              top: "10%",
+              width: "26%",
+              height: "14%",
+              bgcolor: "#8a5a3b",
+              borderRadius: "3px",
+              transform: "rotate(-30deg)",
+            }}
+          />
+        </Box>
+      );
+    }
     case "nordle": {
       // 0 = absent, 1 = present, 2 = correct
       const rows = [
