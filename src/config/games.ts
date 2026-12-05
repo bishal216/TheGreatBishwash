@@ -2,6 +2,8 @@ import React from "react";
 
 // Game components
 import CatchBishwash from "@/games/CatchBishwash";
+import Crossing from "@/games/Crossing";
+import Pop from "@/games/Pop";
 import PicturePuzzle from "@/games/PicturePuzzle";
 import Flip from "@/games/Flip";
 import Nordle from "@/games/Nordle";
@@ -22,6 +24,20 @@ export const games: Game[] = [
     title: "Catch Bishwash",
     description: "Everything slips away.",
     component: CatchBishwash,
+    category: "arcade",
+  },
+  {
+    id: "crossing",
+    title: "Bishwash Crossing",
+    description: "Hop forward through traffic, rivers and trains. Don't stop.",
+    component: Crossing,
+    category: "arcade",
+  },
+  {
+    id: "pop",
+    title: "Bishwash Pop",
+    description: "Pop the bouncing Bishwashes. Every pop splits one into two.",
+    component: Pop,
     category: "arcade",
   },
   {

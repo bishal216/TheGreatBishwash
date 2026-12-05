@@ -117,6 +117,132 @@ function Pictogram({ id }: Props) {
         </Box>
       );
     }
+    case "crossing":
+      // Grass, a road with two cars, a river with a log: the three lanes.
+      return (
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            width: "100%",
+            height: "100%",
+            borderRadius: "6px",
+            overflow: "hidden",
+          }}
+        >
+          <Box sx={{ flex: 1, bgcolor: MINT, position: "relative" }}>
+            <Box
+              component="img"
+              src={bishwashImg}
+              alt=""
+              sx={{
+                position: "absolute",
+                left: "50%",
+                top: "50%",
+                height: "130%",
+                transform: "translate(-50%, -50%)",
+              }}
+            />
+          </Box>
+          <Box sx={{ flex: 1, bgcolor: "#3b4048", position: "relative" }}>
+            <Box
+              sx={{
+                position: "absolute",
+                left: "12%",
+                top: "20%",
+                width: "30%",
+                height: "60%",
+                bgcolor: "#e76f51",
+                borderRadius: "3px",
+              }}
+            />
+            <Box
+              sx={{
+                position: "absolute",
+                left: "62%",
+                top: "20%",
+                width: "22%",
+                height: "60%",
+                bgcolor: "#e9c46a",
+                borderRadius: "3px",
+              }}
+            />
+          </Box>
+          <Box sx={{ flex: 1, bgcolor: "#2f7fa3", position: "relative" }}>
+            <Box
+              sx={{
+                position: "absolute",
+                left: "30%",
+                top: "18%",
+                width: "48%",
+                height: "64%",
+                bgcolor: "#8a5a3b",
+                borderRadius: "6px",
+              }}
+            />
+          </Box>
+          <Box sx={{ flex: 1, bgcolor: MINT, opacity: 0.7 }} />
+        </Box>
+      );
+    case "pop": {
+      // Three bubbles of different sizes, a rope, and the shooter.
+      const bubble = (
+        left: string,
+        top: string,
+        size: number,
+        color: string,
+      ) => (
+        <Box
+          sx={{
+            position: "absolute",
+            left,
+            top,
+            width: size,
+            height: size,
+            borderRadius: "50%",
+            overflow: "hidden",
+            bgcolor: color,
+            border: "2px solid rgba(255,255,255,0.85)",
+          }}
+        >
+          <Box
+            component="img"
+            src={bishwashImg}
+            alt=""
+            sx={{ width: "100%", height: "100%", objectFit: "cover" }}
+          />
+        </Box>
+      );
+      return (
+        <Box sx={{ position: "relative", width: "100%", height: "100%" }}>
+          {bubble("4%", "6%", 52, "#ff6b6b")}
+          {bubble("62%", "10%", 34, "#ffd166")}
+          {bubble("46%", "52%", 20, "#4cc9f0")}
+          <Box
+            sx={{
+              position: "absolute",
+              left: "50%",
+              top: "34%",
+              bottom: "14%",
+              width: 2,
+              bgcolor: "#ffe08a",
+            }}
+          />
+          <Box
+            sx={{
+              position: "absolute",
+              left: "50%",
+              bottom: 0,
+              width: 14,
+              height: 14,
+              ml: "-7px",
+              bgcolor: MINT,
+              borderRadius: "5px 5px 2px 2px",
+            }}
+          />
+        </Box>
+      );
+    }
     case "nordle": {
       // 0 = absent, 1 = present, 2 = correct
       const rows = [
