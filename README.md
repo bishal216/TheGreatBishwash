@@ -13,6 +13,8 @@ Built with React 19, TypeScript, Vite, MUI, Tailwind and Framer Motion.
 | **Bishwash Crossing** (`crossing`) | Arcade | Hop forward across roads, rivers and train tracks. The screen creeps up behind you. |
 | **Bishwash Pop** (`pop`) | Arcade | Pop bouncing bubbles that split in two. Power-ups, lives and a clock. |
 | **Whack-a-Bishwash** (`whack`) | Arcade | Whack Bishwash as he pops up. Combos and golden bonuses, and robots you must leave alone. |
+| **Bishwash Blocks** (`blocks`) | Arcade | Falling-block stacking with hold, ghost piece, wall kicks and levels. Clear four rows for a BISHWASH! |
+| **Bishwash Sand** (`sand`) | Puzzle | Falling blocks that turn to sand. Join a colour from wall to wall to clear it, and chain the rest. |
 | **Bishwash Arrows** (`arrows`) | Puzzle | Slide every arrow out of the board, in the right order. Every puzzle is solvable. |
 | **Picture Puzzle** (`picture-puzzle`) | Puzzle | Rebuild the picture in Slide, Shift or Rotate mode. Each mode has a solver. |
 | **Flip** (`flip`) | Puzzle | Pressing a square flips it and its neighbours. Get every square face up. |
@@ -98,7 +100,6 @@ Ideas, not promises. Roughly in order of how well they'd fit.
 **Arcade**
 - [ ] **Snake**, where every pickup adds another Bishwash to the tail
 - [ ] **Breakout**, with Bishwash bricks
-- [ ] A falling-blocks game (Tetris-style)
 
 **Puzzle**
 - [ ] **Nonogram** (picross) that reveals a Bishwash portrait when solved

@@ -3,8 +3,10 @@ import React from "react";
 // Game components
 import CatchBishwash from "@/games/CatchBishwash";
 import Arrows from "@/games/Arrows";
+import Blocks from "@/games/Blocks";
 import Crossing from "@/games/Crossing";
 import Pop from "@/games/Pop";
+import Sand from "@/games/Sand";
 import Whack from "@/games/Whack";
 import PicturePuzzle from "@/games/PicturePuzzle";
 import Flip from "@/games/Flip";
@@ -48,6 +50,22 @@ export const games: Game[] = [
     description: "Whack Bishwash as he pops up. Leave the robots alone.",
     component: Whack,
     category: "arcade",
+  },
+  {
+    id: "blocks",
+    title: "Bishwash Blocks",
+    description:
+      "Stack the falling blocks. Clear four rows at once for a BISHWASH!",
+    component: Blocks,
+    category: "arcade",
+  },
+  {
+    id: "sand",
+    title: "Bishwash Sand",
+    description:
+      "Blocks that turn to sand. Connect a colour wall to wall to clear it.",
+    component: Sand,
+    category: "puzzle",
   },
   {
     id: "arrows",

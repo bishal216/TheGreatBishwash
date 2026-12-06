@@ -346,6 +346,76 @@ function Pictogram({ id }: Props) {
         </Box>
       );
     }
+    case "blocks": {
+      // A little stack of coloured squares with a piece about to land.
+      const SQ = 18;
+      const sq = (col: number, row: number, color: string) => (
+        <Box
+          key={`${col}-${row}`}
+          sx={{
+            position: "absolute",
+            left: `${col * SQ}%`,
+            top: `${row * SQ}%`,
+            width: `${SQ - 2}%`,
+            height: `${SQ - 2}%`,
+            bgcolor: color,
+            borderRadius: "2px",
+          }}
+        />
+      );
+      const blocks: [number, number, string][] = [
+        [1, 1, "#b388eb"],
+        [2, 1, "#b388eb"],
+        [3, 1, "#b388eb"],
+        [2, 0, "#b388eb"],
+        [0, 3, "#4cc9f0"],
+        [0, 4, "#4cc9f0"],
+        [1, 4, "#ffd166"],
+        [2, 4, "#ffd166"],
+        [3, 3, "#ff6b6b"],
+        [3, 4, "#ff6b6b"],
+        [4, 4, "#80ed99"],
+        [2, 3, "#5b8def"],
+      ];
+      return (
+        <Box
+          sx={{
+            position: "relative",
+            width: "100%",
+            height: "100%",
+            bgcolor: "#141b1e",
+            borderRadius: "6px",
+            overflow: "hidden",
+          }}
+        >
+          <Box sx={{ position: "absolute", inset: "6% 4% 4% 12%" }}>
+            {blocks.map(([c, r, color]) => sq(c, r, color))}
+          </Box>
+        </Box>
+      );
+    }
+    case "sand":
+      // A little heap of coloured sand with a block about to land.
+      return (
+        <Box
+          component="svg"
+          viewBox="0 0 100 100"
+          sx={{ width: "100%", height: "100%", borderRadius: "6px" }}
+        >
+          <rect width="100" height="100" fill="#141b1e" />
+          <rect x="38" y="8" width="24" height="12" fill="#4cc9f0" />
+          <rect x="50" y="20" width="12" height="12" fill="#4cc9f0" />
+          <path d="M0 100 V80 Q30 66 50 70 T100 76 V100 Z" fill="#ff6b6b" />
+          <path d="M0 100 V90 Q28 80 52 84 T100 88 V100 Z" fill="#ffd166" />
+          <path d="M0 100 V96 Q30 91 58 93 T100 95 V100 Z" fill="#80ed99" />
+          <g fill="#ffffff" opacity="0.35">
+            <circle cx="22" cy="78" r="1" />
+            <circle cx="40" cy="73" r="1" />
+            <circle cx="66" cy="74" r="1" />
+            <circle cx="80" cy="79" r="1" />
+          </g>
+        </Box>
+      );
     case "nordle": {
       // 0 = absent, 1 = present, 2 = correct
       const rows = [
