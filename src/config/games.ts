@@ -9,6 +9,7 @@ import Pop from "@/games/Pop";
 import Sand from "@/games/Sand";
 import Whack from "@/games/Whack";
 import PicturePuzzle from "@/games/PicturePuzzle";
+import Quoridor from "@/games/Quoridor";
 import Flip from "@/games/Flip";
 import Nordle from "@/games/Nordle";
 import UltimateTicTacToe from "@/games/UltimateTicTacToe";
@@ -105,5 +106,12 @@ export const games: Game[] = [
     component: UltimateTicTacToe,
     category: "strategy",
     variants: ["2 players", "vs Computer"],
+  },
+  {
+    id: "quoridor",
+    title: "Quoridor",
+    description: "Race across the board, or wall your opponent in.",
+    component: Quoridor,
+    category: "strategy",
   },
 ];
